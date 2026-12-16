@@ -61,7 +61,12 @@ WORKDIR $PROJECTS
 RUN alr -n install gnat_native gprbuild
 RUN alr -n toolchain --select gnat_native gprbuild
 
-RUN git clone https://github.com/RajaSrinivasan/toolkit.git
+# CI sets TOOLKIT_CACHEBUST to a unique value each run so BuildKit reclones
+# toolkit main instead of reusing a cached checkout.
+ARG TOOLKIT_CACHEBUST=local
+RUN echo "toolkit cache bust: ${TOOLKIT_CACHEBUST}" \
+    && git clone --branch main https://github.com/RajaSrinivasan/toolkit.git \
+    && echo "toolkit revision: $(git -C toolkit rev-parse HEAD)"
 RUN cd toolkit/adalib; alr -n build
 RUN cd toolkit/utilities; python3 buildall.py; cp bin/* $HOME/bin
 

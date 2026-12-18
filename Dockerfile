@@ -80,8 +80,44 @@ RUN apt-get install -y \
     openocd \
     stlink-tools
 
-RUN alr -n install --prefix=$HOME/armelf gnat_arm_elf gprbuild
+# Pin the ARM toolchain. RP2350 runtime 16.1.0 needs gnat_arm_elf ^16, and
+# stm32disco currently builds with 16.1.0. An unpinned install would move
+# again the next time the Alire index publishes a newer compiler.
+RUN alr -n install --prefix=$HOME/armelf gnat_arm_elf=16.1.0 gprbuild
 RUN alr -n toolchain --select gnat_arm_elf gprbuild
+
+# Pico 2 tools from Raspberry Pi pico-sdk-tools v2.3.1-0.
+# Raspberry Pi OpenOCD stays under /opt/rpi-openocd and is started with
+# openocd-rp, so the distro openocd and stlink tools used for STM32 stay first
+# on PATH.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        libusb-1.0-0 \
+        libudev1 \
+        libftdi1-2 \
+        libhidapi-hidraw0 && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+RUN set -eux; \
+    case "${TARGETARCH:-amd64}" in \
+        amd64) pico_arch=x86_64 ;; \
+        arm64) pico_arch=aarch64 ;; \
+        *) echo "unsupported TARGETARCH=$TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    base="https://github.com/raspberrypi/pico-sdk-tools/releases/download/v2.3.1-0"; \
+    wget -q "$base/picotool-2.3.1-${pico_arch}-lin.tar.gz" -O /tmp/picotool.tgz; \
+    wget -q "$base/openocd-0.12.0+dev-${pico_arch}-lin.tar.gz" -O /tmp/rpi-openocd.tgz; \
+    mkdir -p /tmp/picotool /opt/rpi-openocd; \
+    tar -xzf /tmp/picotool.tgz -C /tmp/picotool; \
+    install -m 0755 /tmp/picotool/picotool/picotool /usr/local/bin/picotool; \
+    tar -xzf /tmp/rpi-openocd.tgz -C /opt/rpi-openocd; \
+    printf '%s\n' '#!/bin/sh' 'exec /opt/rpi-openocd/openocd -s /opt/rpi-openocd/scripts "$@"' > /usr/local/bin/openocd-rp; \
+    chmod 0755 /usr/local/bin/openocd-rp; \
+    rm -rf /tmp/picotool /tmp/picotool.tgz /tmp/rpi-openocd.tgz; \
+    picotool version; \
+    openocd-rp --version; \
+    command -v openocd; \
+    openocd --version
 
 RUN ssh-keygen -A
 

@@ -1,0 +1,52 @@
+#!/bin/bash
+# Smoke-test the devops image: Pico 2 bare-metal Ada build plus STM32 tools.
+set -euo pipefail
+
+out=${1:-/out}
+mkdir -p "$out"
+log="$out/smoke-test.log"
+exec > >(tee "$log") 2>&1
+
+echo "picotool: $(picotool version)"
+echo "openocd-rp:"
+openocd-rp --version
+echo "distro openocd: $(command -v openocd)"
+openocd --version
+echo "st-flash:"
+st-flash --version
+test -x /root/bin/stm32f4crc
+echo "stm32f4crc: present"
+echo "gnat_arm_elf:"
+arm-eabi-gcc -dumpversion
+arm-eabi-gcc -dumpversion | grep -E '^16\.'
+
+# STM32 cross compiler still produces an object.
+printf 'int stm32_smoke(void) { return 0; }\n' > /tmp/stm32_smoke.c
+arm-eabi-gcc -c /tmp/stm32_smoke.c -o /tmp/stm32_smoke.o
+arm-eabi-objdump -f /tmp/stm32_smoke.o | grep -q 'file format elf32-littlearm'
+echo "stm32 arm-eabi object: ok"
+
+test -f /opt/rpi-openocd/scripts/target/rp2350.cfg
+test "$(command -v openocd)" = "/usr/bin/openocd"
+
+work=/tmp/pico2-blink
+rm -rf "$work"
+cp -a /src/ci/pico2-blink "$work"
+cd "$work"
+alr -n build
+elf="$work/bin/pico2_blink"
+test -f "$elf"
+arm-eabi-readelf -h "$elf" | grep -q 'Machine:.*ARM'
+picotool uf2 convert "$elf" "$work/pico2_blink.uf2" --platform rp2350 --family rp2350-arm-s
+test -s "$work/pico2_blink.uf2"
+python3 - "$work/pico2_blink.uf2" <<'PY'
+import sys
+data = open(sys.argv[1], "rb").read(4)
+if data != b"UF2\n":
+    raise SystemExit(f"not a UF2 file: {data!r}")
+print("uf2 magic: ok")
+PY
+
+cp "$elf" "$out/pico2_blink.elf"
+cp "$work/pico2_blink.uf2" "$out/pico2_blink.uf2"
+echo "smoke test passed"

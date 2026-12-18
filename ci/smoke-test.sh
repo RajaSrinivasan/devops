@@ -43,7 +43,7 @@ elf="$work/bin/pico2_blink"
 test -f "$elf"
 arm-eabi-readelf -h "$elf" | grep -q 'Machine:.*ARM'
 # Alire writes the executable without a .elf suffix, so name the input type.
-picotool uf2 convert "$elf" "$work/pico2_blink.uf2" -t elf --platform rp2350 --family rp2350-arm-s
+picotool uf2 convert "$elf" -t elf "$work/pico2_blink.uf2" --platform rp2350 --family rp2350-arm-s
 test -s "$work/pico2_blink.uf2"
 python3 - "$work/pico2_blink.uf2" <<'PY'
 import sys

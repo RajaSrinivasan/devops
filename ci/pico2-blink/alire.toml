@@ -1,0 +1,13 @@
+name = "pico2_blink"
+description = "Pico 2 light-tasking smoke test"
+version = "0.1.0"
+authors = ["RajaSrinivasan"]
+maintainers = ["RajaSrinivasan <rajasrinivasan@users.noreply.github.com>"]
+licenses = "Apache-2.0"
+executables = ["pico2_blink"]
+
+[[depends-on]]
+light_tasking_rp2350 = "^16.1.0"
+
+[configuration.values]
+light_tasking_rp2350.Board = "rpi_pico2"

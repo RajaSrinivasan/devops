@@ -7,6 +7,11 @@ mkdir -p "$out"
 log="$out/smoke-test.log"
 exec > >(tee "$log") 2>&1
 
+# gnat_arm_elf is installed under /root/armelf. Alire puts it on PATH for
+# `alr build`, but a plain shell does not.
+export PATH="/root/armelf/bin:/root/bin:/usr/local/bin:${PATH}"
+test -x /root/armelf/bin/arm-eabi-gcc
+
 echo "picotool: $(picotool version)"
 echo "openocd-rp:"
 openocd-rp --version

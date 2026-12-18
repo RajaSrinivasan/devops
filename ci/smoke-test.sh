@@ -41,9 +41,11 @@ cd "$work"
 alr -n build
 elf="$work/bin/pico2_blink"
 test -f "$elf"
-arm-eabi-readelf -h "$elf" | grep -q 'Machine:.*ARM'
-# Alire writes the executable without a .elf suffix, so name the input type.
-picotool uf2 convert "$elf" -t elf "$work/pico2_blink.uf2" --platform rp2350 --family rp2350-arm-s
+# Alire writes the executable with no suffix. Copy it to a .elf name so
+# picotool can infer the input type without a -t flag.
+cp "$elf" "$work/pico2_blink.elf"
+arm-eabi-readelf -h "$work/pico2_blink.elf" | grep -q 'Machine:.*ARM'
+picotool uf2 convert "$work/pico2_blink.elf" "$work/pico2_blink.uf2" --platform rp2350 --family rp2350-arm-s
 test -s "$work/pico2_blink.uf2"
 python3 - "$work/pico2_blink.uf2" <<'PY'
 import sys
@@ -53,6 +55,6 @@ if data != b"UF2\n":
 print("uf2 magic: ok")
 PY
 
-cp "$elf" "$out/pico2_blink.elf"
+cp "$work/pico2_blink.elf" "$out/pico2_blink.elf"
 cp "$work/pico2_blink.uf2" "$out/pico2_blink.uf2"
 echo "smoke test passed"

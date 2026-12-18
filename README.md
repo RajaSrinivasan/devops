@@ -15,10 +15,11 @@ From a checkout of this repository, inside the container:
 ```sh
 cd ci/pico2-blink
 alr build
-picotool uf2 convert bin/pico2_blink -t elf pico2_blink.uf2 --platform rp2350 --family rp2350-arm-s
+cp bin/pico2_blink pico2_blink.elf
+picotool uf2 convert pico2_blink.elf pico2_blink.uf2 --platform rp2350 --family rp2350-arm-s
 ```
 
-`alr build` writes `bin/pico2_blink` with no `.elf` suffix, so `-t elf` follows the input file. A `-t` after the output name would describe the output, and picotool requires that output to be UF2. The board is `rpi_pico2`, which is the runtime default and is also set in `alire.toml`. The two tasks are declared in a library package, because the light-tasking Jorvik profile rejects tasks declared inside a procedure.
+`alr build` writes `bin/pico2_blink` with no `.elf` suffix. Copy that file to `pico2_blink.elf` before converting, so picotool can tell the input is an ELF. The board is `rpi_pico2`, which is the runtime default and is also set in `alire.toml`. The two tasks are declared in a library package, because the light-tasking Jorvik profile rejects tasks declared inside a procedure.
 
 A new project needs the runtime project files, the RP2350 target and runtime, and the runtime linker switches:
 

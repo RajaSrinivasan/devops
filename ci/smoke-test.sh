@@ -21,6 +21,30 @@ echo "st-flash:"
 st-flash --version
 test -x /root/bin/stm32f4crc
 echo "stm32f4crc: present"
+echo "gnatformat: $(command -v gnatformat)"
+gnatformat --version
+gnatformat --version | grep -E '26\.'
+test -x /root/bin/codemd
+echo "codemd: present"
+
+fmt_src=/tmp/gnatformat_smoke.adb
+cat > "$fmt_src" <<'EOF'
+-- codemd: begin segment=demo caption="Format smoke"
+procedure Gnatformat_Smoke is
+begin
+null;
+end Gnatformat_Smoke;
+-- codemd: end
+EOF
+cp "$fmt_src" /tmp/gnatformat_smoke.orig.adb
+gnatformat --no-project "$fmt_src"
+grep -q '   null;' "$fmt_src"
+cp /tmp/gnatformat_smoke.orig.adb "$fmt_src"
+codemd -g -x demo "$fmt_src" > /tmp/codemd-gnatformat.out
+cmp /tmp/gnatformat_smoke.orig.adb "$fmt_src"
+grep -q '   null;' /tmp/codemd-gnatformat.out
+echo "codemd -g: ok"
+
 echo "gnat_arm_elf:"
 arm-eabi-gcc -dumpversion
 arm-eabi-gcc -dumpversion | grep -E '^16\.'

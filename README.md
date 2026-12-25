@@ -1,6 +1,6 @@
 # devops
 
-Development image for the Ada toolkit and the STM32 and Pico 2 bare-metal builds. GitHub publishes it as `ghcr.io/rajasrinivasan/devops` with the `latest`, `main`, and `sha-<commit>` tags on pushes to `main`.
+Development image for the Ada toolkit and the STM32 and Pico 2 bare-metal builds. GitHub publishes it as `ghcr.io/rajasrinivasan/devops` with the `latest`, `main`, and `sha-<commit>` tags on pushes to `main`. The image includes `gnatformat` 26.0.0 on `PATH`, so `codemd -g` / `--gnatformat` can format Ada sources.
 
 ## Pico 2 (RP2350)
 

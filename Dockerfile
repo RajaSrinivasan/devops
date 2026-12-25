@@ -61,6 +61,15 @@ WORKDIR $PROJECTS
 RUN alr -n install gnat_native gprbuild
 RUN alr -n toolchain --select gnat_native gprbuild
 
+# Ada formatter used by `codemd -g` / `--gnatformat`. The prebuilt Alire
+# crate avoids compiling libadalang. 26.0.0 is the version toolkit CI pins.
+# `alr install` writes $HOME/.alire/bin, which is not on PATH, so the
+# binary is linked into $HOME/bin with the other toolkit tools.
+RUN alr -n install gnatformat_bin=26.0.0 \
+    && ln -s "$HOME/.alire/bin/gnatformat" "$HOME/bin/gnatformat" \
+    && command -v gnatformat \
+    && gnatformat --version
+
 # CI sets TOOLKIT_CACHEBUST to a unique value each run so BuildKit reclones
 # toolkit main instead of reusing a cached checkout.
 ARG TOOLKIT_CACHEBUST=local

@@ -21,6 +21,7 @@ echo "st-flash:"
 st-flash --version
 test -x /root/bin/stm32f4crc
 echo "stm32f4crc: present"
+python3 /src/stm32f4crc/tests/test_elf_crc.py --tool /root/bin/stm32f4crc --output "$out"
 echo "gnatformat: $(command -v gnatformat)"
 gnatformat --version
 gnatformat --version | grep -E '26\.'

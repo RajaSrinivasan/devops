@@ -11,8 +11,13 @@
 #include <string.h>
 #include <stdlib.h>
 #include "stm32_crc.h"
+#include "elf_crc.h"
 
 int main(int argc, char *argv[]) {
+    if (argc > 1 && strcmp(argv[1], "--elf") == 0) {
+        return elf_crc_main(argc, argv);
+    }
+
 
         uint32_t words[] = {0x12345678, 0xDEADBEEF};
         uint8_t *bytes = (uint8_t *)(&words[0]) ;

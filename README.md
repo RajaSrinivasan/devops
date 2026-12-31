@@ -71,3 +71,7 @@ arm-eabi-gdb bin/pico2_blink
 ```
 
 On a Mac, run OpenOCD and GDB on the host. Do not use the STM32 `openocd` for the Pico 2.
+
+## STM32F4 CRC tool
+
+See [stm32f4crc/README.md](stm32f4crc/README.md) for computing CRCs from an ELF file with `stm32f4crc --elf`.
